@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#191919">
+<title>A Pick on TalonDeck</title>
+<meta name="robots" content="noindex">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../style.css">
+<style>
+  /* Pick-page styling lives here, like the card page's: style.css is shared with
+     the privacy and support pages, and none of this applies to them. */
+
+  body {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
+  }
+
+  /* Same glow as the card page. */
+  .glow {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    background: radial-gradient(45.5% 80.6% at 50% 75.8%,
+                rgba(244, 75, 75, 0.18) 0%, rgba(244, 75, 75, 0) 100%);
+  }
+
+  .content {
+    position: relative;
+    width: 100%;
+    max-width: 380px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 24px;
+    text-align: center;
+  }
+
+  .masthead {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 8px;
+  }
+
+  .masthead img { width: 200px; max-width: 100%; height: auto; display: block; }
+
+  .masthead p { margin: 0; font-size: 15px; color: var(--dark-three); }
+
+  .titleblock { display: flex; flex-direction: column; gap: 6px; width: 100%; }
+
+  .titleblock h1 {
+    margin: 0;
+    font-size: 26px;
+    font-weight: 700;
+    line-height: 30px;
+    overflow-wrap: anywhere;
+  }
+
+  .titleblock p { margin: 0; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
+
+  .byline { font-weight: 700; color: var(--dark-three); }
+
+  .meta {
+    display: flex;
+    justify-content: center;
+    gap: 12px;
+    font-size: 13px;
+    font-weight: 700;
+    color: var(--dark-three);
+  }
+
+  .meta .suit--red { color: var(--red-zero); }
+  .meta .suit--none { color: var(--dark-two); }
+
+  /* The grid of cards ----------------------------------------------------------
+     Three across, like the app. Every card dimension is in cqw — a percentage of
+     the card's own width — so the same proportions hold at any column width. */
+
+  .grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 18px 12px;
+    width: 100%;
+  }
+
+  .card {
+    container-type: inline-size;
+    position: relative;
+    aspect-ratio: 64 / 88;
+    background: var(--base-white);
+    border-radius: 5%;
+    box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
+  }
+
+  .card__face {
+    position: absolute;
+    inset: 2.6cqw;
+    border-radius: 2.6cqw;
+    overflow: hidden;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  /* No poster: the app's title placeholder — a suit-coloured field with the title
+     written on it, so a list of placeholders can still be told apart. */
+  .card--spades .card__face,
+  .card--clubs .card__face { background: var(--dark-two); color: var(--dark-one); }
+
+  .card--hearts .card__face,
+  .card--diamonds .card__face { background: #793636; color: var(--red-zero); }
+
+  .card__title {
+    width: 88%;
+    font-size: 11.8cqw;
+    font-weight: 700;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+    display: -webkit-box;
+    -webkit-line-clamp: 4;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .card__art {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  .card__corner { position: absolute; width: 33.72%; height: auto; }
+  .card__corner--tl { top: 0; left: 0; }
+  .card__corner--br { bottom: 0; right: 0; transform: rotate(180deg); }
+
+  .card__rank {
+    position: absolute;
+    top: -8px;
+    left: -8px;
+    min-width: 24px;
+    height: 24px;
+    padding: 0 6px;
+    box-sizing: border-box;
+    border-radius: 12px;
+    background: var(--base-white);
+    color: var(--dark-zero);
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 24px;
+    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+  }
+
+  .actions { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+  .actions .button { width: 100%; box-sizing: border-box; }
+
+  .secondary {
+    font-size: 14px;
+    line-height: 20px;
+    color: var(--dark-three);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .note { margin: 0; font-size: 13px; color: var(--dark-two); }
+
+  [hidden] { display: none !important; }
+</style>
+</head>
+<body>
+<div class="glow"></div>
+
+<main class="content">
+  <div class="masthead">
+    <img src="../assets/logomark.svg" alt="TalonDeck" width="200" height="31">
+    <p>Interactive media tracker</p>
+  </div>
+
+  <div class="titleblock">
+    <h1 id="title">A Pick on TalonDeck</h1>
+    <p id="subtitle" hidden></p>
+    <p class="byline" id="byline" hidden></p>
+    <div class="meta" id="meta" hidden></div>
+  </div>
+
+  <div class="grid" id="grid" hidden></div>
+
+  <div class="actions">
+    <a class="button" id="install" href="https://apps.apple.com/app/id6781664803">Get TalonDeck</a>
+    <a class="secondary" id="open" href="#" hidden>Already have the app? Open it</a>
+    <p class="note" id="note">Lists of cards people share with each other. Only people with the link can see it.</p>
+  </div>
+</main>
+
+<script>
+  // The list rides in the fragment, which is never sent in the HTTP request, so a
+  // Pick never reaches the server or its logs.
+  //
+  // Format (append-only — it must match PickLink in the iOS app): v, i, t (title),
+  // d (subtitle), by (name), r=1 when ranked, and c repeated, one per card, in order.
+  // Each c, once decoded, is a shared card's own fragment, the same one /c/ reads.
+  var raw = location.hash.slice(1);
+  var params = new URLSearchParams(raw);
+
+  var SUITS = { movie: "spades", tv: "hearts", book: "clubs", game: "diamonds" };
+  var SUIT_ORDER = ["movie", "tv", "book", "game"];
+  var SUIT_GLYPHS = { movie: "♠", tv: "♥", book: "♣", game: "♦" };
+  var MAX_CARDS = 12;
+
+  function clamp(value, length) {
+    return (value || "").trim().slice(0, length);
+  }
+
+  var title = clamp(params.get("t"), 40);
+  var subtitle = clamp(params.get("d"), 90);
+  var author = clamp(params.get("by"), 24);
+  var ranked = params.get("r") === "1";
+
+  var cards = params.getAll("c").map(function (fragment) {
+    var card = new URLSearchParams(fragment);
+    return { title: card.get("t"), kind: card.get("k"), poster: card.get("p") };
+  }).filter(function (card) {
+    return card.title && SUITS[card.kind];
+  }).slice(0, MAX_CARDS);
+
+  function buildCard(card, rank) {
+    var suit = SUITS[card.kind];
+    var el = document.createElement("div");
+    el.className = "card card--" + suit;
+    el.setAttribute("role", "img");
+    el.setAttribute("aria-label", (rank ? rank + ". " : "") + card.title);
+
+    var face = document.createElement("div");
+    face.className = "card__face";
+    var label = document.createElement("div");
+    label.className = "card__title";
+    label.textContent = card.title;
+    face.appendChild(label);
+
+    if (card.poster && /^https:\/\//.test(card.poster)) {
+      var art = document.createElement("img");
+      art.className = "card__art";
+      art.alt = "";
+      art.loading = "lazy";
+      art.src = card.poster;
+      // A poster that fails to load leaves the title placeholder underneath.
+      art.onerror = function () { art.remove(); };
+      face.appendChild(art);
+    }
+    el.appendChild(face);
+
+    ["tl", "br"].forEach(function (corner) {
+      var img = document.createElement("img");
+      img.className = "card__corner card__corner--" + corner;
+      img.src = "../assets/corner-" + suit + ".svg";
+      img.alt = "";
+      el.appendChild(img);
+    });
+
+    if (rank) {
+      var badge = document.createElement("span");
+      badge.className = "card__rank";
+      badge.textContent = rank;
+      el.appendChild(badge);
+    }
+    return el;
+  }
+
+  if (title && cards.length) {
+    document.getElementById("title").textContent = title;
+    document.title = title + " — a Pick on TalonDeck";
+
+    if (subtitle) {
+      var subtitleEl = document.getElementById("subtitle");
+      subtitleEl.textContent = subtitle;
+      subtitleEl.hidden = false;
+    }
+    if (author) {
+      var bylineEl = document.getElementById("byline");
+      bylineEl.textContent = "By " + author;
+      bylineEl.hidden = false;
+    }
+
+    var meta = document.getElementById("meta");
+    SUIT_ORDER.forEach(function (kind) {
+      var count = cards.filter(function (card) { return card.kind === kind; }).length;
+      var span = document.createElement("span");
+      span.textContent = count + SUIT_GLYPHS[kind];
+      if (count === 0) span.className = "suit--none";
+      else if (kind === "tv" || kind === "game") span.className = "suit--red";
+      meta.appendChild(span);
+    });
+    if (ranked) {
+      var rankedEl = document.createElement("span");
+      rankedEl.textContent = "Ranked";
+      meta.appendChild(rankedEl);
+    }
+    meta.hidden = false;
+
+    var grid = document.getElementById("grid");
+    cards.forEach(function (card, index) {
+      grid.appendChild(buildCard(card, ranked ? index + 1 : 0));
+    });
+    grid.hidden = false;
+
+    // The same parameters, handed to the app's own scheme for anyone whose tap
+    // landed here instead of opening the app directly.
+    var openLink = document.getElementById("open");
+    openLink.href = "talondeck://pick?" + raw;
+    openLink.hidden = false;
+
+    document.getElementById("note").textContent =
+      "Open it in TalonDeck to add the cards you want to your deck.";
+  }
+</script>
+</body>
+</html>
