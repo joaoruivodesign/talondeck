@@ -1,5 +1,5 @@
 /**
- * The share pages: /c/<token> for one card, /p/?… for a Pick.
+ * The share pages: /c/<token> for one card, /l/?… for a list.
  *
  * A link carries only catalog ids (see the token grammar in the proxy's cards.ts).
  * This looks them up, then fills the page's own HTML with the result: Open Graph tags,
@@ -18,7 +18,7 @@ export default {
     const card = url.pathname.match(/^\/c\/([^/]{1,200})\/?$/);
     if (card) return renderCard(request, env, card[1]);
 
-    if (url.pathname === "/p/") return renderPick(request, env, url);
+    if (url.pathname === "/l/") return renderPick(request, env, url);
 
     return env.ASSETS.fetch(request);
   },
@@ -58,7 +58,7 @@ async function renderPick(request, env, url) {
   const valid = title && cards.length > 0;
   const data = valid ? { title, subtitle, author, cards, query: url.search.slice(1) } : null;
 
-  const meta = { url: `${ORIGIN}/p/${url.search}` };
+  const meta = { url: `${ORIGIN}/l/${url.search}` };
   if (valid) {
     meta.title = title;
     const count = `${cards.length} ${cards.length === 1 ? "card" : "cards"}`;
@@ -68,7 +68,7 @@ async function renderPick(request, env, url) {
     meta.image = cards.find((c) => c.poster)?.poster;
     meta.card = "summary";
   }
-  return fill(request, env, "/p/", data, meta, valid ? `${title} — a Pick on TalonDeck` : null);
+  return fill(request, env, "/l/", data, meta, valid ? `${title} — a list on TalonDeck` : null);
 }
 
 // MARK: - Helpers

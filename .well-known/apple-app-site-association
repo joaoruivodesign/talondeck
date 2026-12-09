@@ -9,8 +9,8 @@
         "components": [
           { "/": "/c/", "comment": "A shared card" },
           { "/": "/c/*", "comment": "A shared card, any sub-path" },
-          { "/": "/p/", "comment": "A shared Pick (list of cards)" },
-          { "/": "/p/*", "comment": "A shared Pick, any sub-path" }
+          { "/": "/l/", "comment": "A shared list (list of cards)" },
+          { "/": "/l/*", "comment": "A shared list, any sub-path" }
         ]
       }
     ]

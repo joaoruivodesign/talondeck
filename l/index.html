@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="theme-color" content="#191919">
-<title>A Pick on TalonDeck</title>
+<title>A list on TalonDeck</title>
 <meta name="robots" content="noindex">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -166,7 +166,7 @@
   </div>
 
   <div class="titleblock">
-    <h1 id="title">A Pick on TalonDeck</h1>
+    <h1 id="title">A list on TalonDeck</h1>
     <p id="subtitle" hidden></p>
     <p class="byline" id="byline" hidden></p>
     <div class="meta" id="meta" hidden></div>
@@ -237,7 +237,7 @@
 
   if (title && cards.length) {
     document.getElementById("title").textContent = title;
-    document.title = title + " — a Pick on TalonDeck";
+    document.title = title + " — a list on TalonDeck";
 
     if (subtitle) {
       var subtitleEl = document.getElementById("subtitle");
@@ -270,7 +270,7 @@
     // The same parameters, handed to the app's own scheme for anyone whose tap
     // landed here instead of opening the app directly.
     var openLink = document.getElementById("open");
-    openLink.href = "talondeck://p?" + data.query;
+    openLink.href = "talondeck://l?" + data.query;
     openLink.hidden = false;
 
     document.getElementById("note").textContent =
