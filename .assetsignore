@@ -1,0 +1,9 @@
+# Not part of the site: the Worker's own source and its config.
+worker/
+wrangler.jsonc
+.assetsignore
+.git/
+.wrangler/
+node_modules/
+README.md
+.gitignore

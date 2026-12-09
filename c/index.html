@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="/style.css">
 <style>
   /* Card-page styling lives here rather than in style.css: that file is also served
      to the privacy and support repos, and none of this applies to them. */
@@ -216,7 +216,7 @@
 
 <main class="content">
   <div class="masthead">
-    <img src="../assets/logomark.svg" alt="TalonDeck" width="250" height="39">
+    <img src="/assets/logomark.svg" alt="TalonDeck" width="250" height="39">
     <p>Interactive media tracker</p>
   </div>
 
@@ -230,20 +230,20 @@
 
   <div class="deck" id="deck" hidden>
     <div class="deck__slot">
-      <img src="../assets/empty-spades.svg" alt="" width="27" height="27">
-      <img src="../assets/empty-spades.svg" alt="" width="27" height="27">
+      <img src="/assets/empty-spades.svg" alt="" width="27" height="27">
+      <img src="/assets/empty-spades.svg" alt="" width="27" height="27">
     </div>
     <div class="deck__slot">
-      <img src="../assets/empty-hearts.svg" alt="" width="27" height="27">
-      <img src="../assets/empty-hearts.svg" alt="" width="27" height="27">
+      <img src="/assets/empty-hearts.svg" alt="" width="27" height="27">
+      <img src="/assets/empty-hearts.svg" alt="" width="27" height="27">
     </div>
     <div class="deck__slot">
-      <img src="../assets/empty-clubs.svg" alt="" width="27" height="27">
-      <img src="../assets/empty-clubs.svg" alt="" width="27" height="27">
+      <img src="/assets/empty-clubs.svg" alt="" width="27" height="27">
+      <img src="/assets/empty-clubs.svg" alt="" width="27" height="27">
     </div>
     <div class="deck__slot">
-      <img src="../assets/empty-diamonds.svg" alt="" width="27" height="27">
-      <img src="../assets/empty-diamonds.svg" alt="" width="27" height="27">
+      <img src="/assets/empty-diamonds.svg" alt="" width="27" height="27">
+      <img src="/assets/empty-diamonds.svg" alt="" width="27" height="27">
     </div>
   </div>
 
@@ -259,62 +259,52 @@
 </main>
 
 <script>
-  var APP_SCHEME = "talondeck://add";
-
-  // Params travel in the fragment, not the query string: a fragment is never sent in
-  // the HTTP request, so a shared card's title never reaches GitHub's servers or logs.
-  var params = new URLSearchParams(location.hash.slice(1));
+  // The Worker looks the card up from the link's token and leaves the result in
+  // #share-data; this page only draws it. See worker/index.js.
+  var dataEl = document.getElementById("share-data");
+  var data = dataEl ? JSON.parse(dataEl.textContent) : null;
+  var card = data && data.card;
 
   var SUITS = { movie: "spades", tv: "hearts", book: "clubs", game: "diamonds" };
-  var ID_KEYS = ["tmdb", "imdb", "igdb", "isbn", "olid"];
-
-  var title = params.get("t");
-  var kind = params.get("k");
-  // The card's own subtitle, passed through as the app renders it: a year for a
-  // movie, a platform for a game, an author for a book. Rebuilding it from parts
-  // here would mean two implementations of the same rule, drifting.
-  var subtitle = params.get("s");
-  var poster = params.get("p");
-  var suit = SUITS[kind];
-
-  var hasPayload = ID_KEYS.some(function (key) { return params.get(key); });
+  var suit = card && SUITS[card.kind];
 
   // The card state needs something to show; anything less falls back to the
   // empty deck, which reads as an invitation rather than as a broken page.
-  if (title && suit) {
-    var card = document.getElementById("card");
+  if (card && card.title && suit) {
+    var cardEl = document.getElementById("card");
     var tl = document.getElementById("cornerTL");
     var br = document.getElementById("cornerBR");
-    tl.src = br.src = "../assets/corner-" + suit + ".svg";
-    card.classList.add("card--" + suit);
-    card.hidden = false;
+    tl.src = br.src = "/assets/corner-" + suit + ".svg";
+    cardEl.classList.add("card--" + suit);
+    cardEl.hidden = false;
 
-    if (poster && /^https:\/\//.test(poster)) {
+    if (card.poster && /^https:\/\//.test(card.poster)) {
       var art = document.getElementById("cardArt");
-      art.src = poster;
-      art.alt = title;
+      art.src = card.poster;
+      art.alt = card.title;
       art.hidden = false;
       // A poster that fails to load leaves the suit-coloured card, not a broken icon.
       art.onerror = function () { art.remove(); };
     }
 
-    document.getElementById("title").textContent = title;
+    document.getElementById("title").textContent = card.title;
+    var subtitle = card.subtitle || (card.year ? String(card.year) : "");
     var subtitleEl = document.getElementById("subtitle");
     if (subtitle) {
       subtitleEl.textContent = subtitle;
     } else {
       subtitleEl.remove();
     }
-    document.title = title + " — Add to TalonDeck";
   } else {
     document.getElementById("deck").hidden = false;
   }
 
+  // For a tap that landed here instead of opening the app: the same token, handed to
+  // the app's own scheme.
   var openLink = document.getElementById("open");
-  if (hasPayload) {
-    openLink.href = APP_SCHEME + "?" + params.toString();
+  if (data && data.token) {
+    openLink.href = "talondeck://c/" + data.token;
   } else {
-    // An empty talondeck://add would open the app to nothing.
     openLink.remove();
   }
 </script>

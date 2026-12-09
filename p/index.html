@@ -9,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="../style.css">
+<link rel="stylesheet" href="/style.css">
 <style>
   /* Pick-page styling lives here, like the card page's: style.css is shared with
      the privacy and support pages, and none of this applies to them. */
@@ -140,23 +140,6 @@
   .card__corner--tl { top: 0; left: 0; }
   .card__corner--br { bottom: 0; right: 0; transform: rotate(180deg); }
 
-  .card__rank {
-    position: absolute;
-    top: -8px;
-    left: -8px;
-    min-width: 24px;
-    height: 24px;
-    padding: 0 6px;
-    box-sizing: border-box;
-    border-radius: 12px;
-    background: var(--base-white);
-    color: var(--dark-zero);
-    font-size: 13px;
-    font-weight: 700;
-    line-height: 24px;
-    box-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
-  }
-
   .actions { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
   .actions .button { width: 100%; box-sizing: border-box; }
 
@@ -178,7 +161,7 @@
 
 <main class="content">
   <div class="masthead">
-    <img src="../assets/logomark.svg" alt="TalonDeck" width="200" height="31">
+    <img src="/assets/logomark.svg" alt="TalonDeck" width="200" height="31">
     <p>Interactive media tracker</p>
   </div>
 
@@ -199,42 +182,29 @@
 </main>
 
 <script>
-  // The list rides in the fragment, which is never sent in the HTTP request, so a
-  // Pick never reaches the server or its logs.
-  //
-  // Format (append-only — it must match PickLink in the iOS app): v, i, t (title),
-  // d (subtitle), by (name), r=1 when ranked, and c repeated, one per card, in order.
-  // Each c, once decoded, is a shared card's own fragment, the same one /c/ reads.
-  var raw = location.hash.slice(1);
-  var params = new URLSearchParams(raw);
+  // The Worker reads the link, looks its cards up and leaves the list in
+  // #share-data; this page only draws it. See worker/index.js.
+  var dataEl = document.getElementById("share-data");
+  var data = dataEl ? JSON.parse(dataEl.textContent) : null;
 
   var SUITS = { movie: "spades", tv: "hearts", book: "clubs", game: "diamonds" };
   var SUIT_ORDER = ["movie", "tv", "book", "game"];
   var SUIT_GLYPHS = { movie: "♠", tv: "♥", book: "♣", game: "♦" };
   var MAX_CARDS = 12;
 
-  function clamp(value, length) {
-    return (value || "").trim().slice(0, length);
-  }
-
-  var title = clamp(params.get("t"), 40);
-  var subtitle = clamp(params.get("d"), 90);
-  var author = clamp(params.get("by"), 24);
-  var ranked = params.get("r") === "1";
-
-  var cards = params.getAll("c").map(function (fragment) {
-    var card = new URLSearchParams(fragment);
-    return { title: card.get("t"), kind: card.get("k"), poster: card.get("p") };
-  }).filter(function (card) {
-    return card.title && SUITS[card.kind];
+  var title = data ? data.title : "";
+  var subtitle = data ? data.subtitle : "";
+  var author = data ? data.author : "";
+  var cards = (data ? data.cards : []).filter(function (card) {
+    return card && card.title && SUITS[card.kind];
   }).slice(0, MAX_CARDS);
 
-  function buildCard(card, rank) {
+  function buildCard(card) {
     var suit = SUITS[card.kind];
     var el = document.createElement("div");
     el.className = "card card--" + suit;
     el.setAttribute("role", "img");
-    el.setAttribute("aria-label", (rank ? rank + ". " : "") + card.title);
+    el.setAttribute("aria-label", card.title);
 
     var face = document.createElement("div");
     face.className = "card__face";
@@ -247,7 +217,6 @@
       var art = document.createElement("img");
       art.className = "card__art";
       art.alt = "";
-      art.loading = "lazy";
       art.src = card.poster;
       // A poster that fails to load leaves the title placeholder underneath.
       art.onerror = function () { art.remove(); };
@@ -258,17 +227,11 @@
     ["tl", "br"].forEach(function (corner) {
       var img = document.createElement("img");
       img.className = "card__corner card__corner--" + corner;
-      img.src = "../assets/corner-" + suit + ".svg";
+      img.src = "/assets/corner-" + suit + ".svg";
       img.alt = "";
       el.appendChild(img);
     });
 
-    if (rank) {
-      var badge = document.createElement("span");
-      badge.className = "card__rank";
-      badge.textContent = rank;
-      el.appendChild(badge);
-    }
     return el;
   }
 
@@ -296,23 +259,18 @@
       else if (kind === "tv" || kind === "game") span.className = "suit--red";
       meta.appendChild(span);
     });
-    if (ranked) {
-      var rankedEl = document.createElement("span");
-      rankedEl.textContent = "Ranked";
-      meta.appendChild(rankedEl);
-    }
     meta.hidden = false;
 
     var grid = document.getElementById("grid");
-    cards.forEach(function (card, index) {
-      grid.appendChild(buildCard(card, ranked ? index + 1 : 0));
+    cards.forEach(function (card) {
+      grid.appendChild(buildCard(card));
     });
     grid.hidden = false;
 
     // The same parameters, handed to the app's own scheme for anyone whose tap
     // landed here instead of opening the app directly.
     var openLink = document.getElementById("open");
-    openLink.href = "talondeck://pick?" + raw;
+    openLink.href = "talondeck://p?" + data.query;
     openLink.hidden = false;
 
     document.getElementById("note").textContent =
