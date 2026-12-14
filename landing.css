@@ -1,0 +1,884 @@
+/* Landing page only. Kept out of style.css on purpose: the card and list pages load
+   style.css too and have their own .card and .grid, which these rules would bleed
+   into. Tokens and the shared .button still come from style.css.
+
+   Figma: TalonDeck_V3, section "Landing Page" (8466:215090), two frames —
+   desktop 1440 (700 content) and mobile 402 (370 content). Below 740px the page
+   takes the mobile layout. */
+
+:root {
+  /* Figma colour names in brackets; these exist only on the landing page. */
+  --dark-raised: #2a2a2a;      /* dark/1 */
+  --dark-line: #484848;        /* dark/3 */
+  --dark-muted: #8b8b8b;       /* dark/5 */
+  --red-minus-one: #793636;    /* red/-1 */
+  --red-minus-two: #573d3d;    /* red/-2 */
+  --red-minus-four: #2f2626;   /* red/-4 */
+  --green-zero: #55a400;       /* green/0 */
+  --green-minus-one: #404d35;  /* green/-1 */
+  --green-minus-three: #262c20;/* green/-3 */
+
+  --site-shadow: 0 0 27px #000;
+  --card-shadow: 0 0 4px rgba(0, 0, 0, 0.5);
+}
+
+.lp {
+  width: 100%;
+  max-width: calc(700px + 2 * 16px);
+  margin: 0 auto;
+  padding: 80px 16px calc(80px + env(safe-area-inset-bottom));
+}
+
+.lp p { margin: 0; }
+
+.lp-rule {
+  height: 1px;
+  margin: 64px 0;
+  border: 0;
+  background: var(--red-minus-one);
+}
+
+/* Section headings ------------------------------------------------------- */
+
+.lp-head {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  margin-bottom: 32px;
+  text-align: center;
+}
+
+.lp-head h2 {
+  margin: 0;
+  font-size: 34px;
+  font-weight: 700;
+  line-height: 40px;
+}
+
+.lp-head h2 em,
+.lp-hero h1 em { font-style: normal; color: var(--red-zero); }
+
+.lp-head p {
+  font-size: 16px;
+  line-height: normal;
+  color: var(--dark-three);
+}
+
+/* Hero ------------------------------------------------------------------- */
+
+.lp-hero {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 64px;
+}
+
+.lp-hero__top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 48px;
+  width: 100%;
+  text-align: center;
+}
+
+.lp-hero__logo { display: block; width: 311px; height: 48px; }
+
+.lp-hero h1 {
+  margin: 0 0 16px;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.lp-hero__sub {
+  font-size: 20px;
+  line-height: normal;
+  color: var(--dark-three);
+}
+
+.suit-bar {
+  display: flex;
+  align-items: center;
+  gap: 40px;
+  padding: 8px 24px;
+  border: 1px solid var(--dark-one);
+  border-radius: 360px;
+  background: var(--dark-zero);
+  box-shadow: var(--site-shadow);
+  overflow: hidden;
+}
+
+.suit-bar span {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 24.32px;
+  white-space: nowrap;
+}
+
+.suit-bar img { width: 20px; height: 20px; display: block; flex-shrink: 0; }
+.suit-bar .red { color: var(--red-zero); }
+.suit-bar .sm { display: none; }
+
+/* Four suits ------------------------------------------------------------- */
+
+.suits {
+  display: flex;
+  justify-content: space-between;
+}
+
+.suit {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 20px;
+  width: 152px;
+  text-align: center;
+}
+
+.suit h3 {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  margin: 0;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.suit h3 img { width: 24px; height: 24px; display: block; }
+
+.suit p { font-size: 14px; line-height: 18px; }
+
+/* Three big cards stacked: the front one is the 152x205 box the layout sees,
+   the two behind are centred on it and fanned out. */
+.big-stack {
+  position: relative;
+  width: 152px;
+  height: 205px;
+}
+
+.big-card {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 145px;
+  height: 200px;
+  margin: -100px 0 0 -72.5px;
+  border: 3px solid var(--base-white);
+  border-radius: 6px;
+  background: var(--base-white);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+  transform: rotate(var(--r, 0deg));
+}
+
+.big-card > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* The background under a card is its border colour, not the suit colour: a
+   tilted card antialiases the poster's clipped edge against it, and a dark
+   background showed there as a grey seam inside the white border. */
+
+/* Idle sway, as DeckIdleDrift does in the app: two sines with unrelated
+   periods, 2.5° at most. The slow one drives `rotate` and the fast one rides
+   on the card's resting tilt in `transform`; both run on the compositor.
+   Each card's period (--sp) and start (--sd) come from the page. */
+@keyframes sway-slow {
+  from { rotate: -1.8deg; }
+  to { rotate: 1.8deg; }
+}
+
+@keyframes sway-fast {
+  from { transform: rotate(calc(var(--r, 0deg) - 0.7deg)); }
+  to { transform: rotate(calc(var(--r, 0deg) + 0.7deg)); }
+}
+
+.big-card,
+.card {
+  animation:
+    sway-slow calc(var(--sp, 4.6s) / 2) ease-in-out var(--sd, 0s) infinite alternate,
+    sway-fast calc(var(--sp, 4.6s) * 0.235) ease-in-out calc(var(--sd, 0s) * 1.9) infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .big-card,
+  .card { animation: none; }
+}
+
+/* Corner pips ------------------------------------------------------------
+   One tab in the top-left corner and the same tab turned 180° in the bottom
+   right. The tab is the suit icon on the card's border colour, and two 8px
+   fillets (round-shape.svg) curve it into the border on each side. */
+
+.pip {
+  --pip-pad: 2px;
+  --pip-icon: 12px;
+  --pip-bg: var(--base-white);
+  --pip-fillet: url("assets/landing/round-shape.svg");
+  position: absolute;
+  top: 0;
+  left: 0;
+  width: calc(var(--pip-icon) + 2 * var(--pip-pad));
+  height: calc(var(--pip-icon) + 2 * var(--pip-pad));
+  border-bottom-right-radius: 4px;
+  background: var(--pip-bg) var(--pip) center / var(--pip-icon) no-repeat;
+}
+
+.pip::before,
+.pip::after {
+  content: "";
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: var(--pip-fillet) 0 0 / 8px 8px no-repeat;
+}
+
+.pip::before { top: 0; left: 100%; }
+.pip::after { top: 100%; left: 0; }
+
+.pip + .pip {
+  top: auto;
+  left: auto;
+  right: 0;
+  bottom: 0;
+  transform: rotate(180deg);
+}
+
+.big-card .pip { --pip-pad: 3px; --pip-icon: 16px; }
+
+/* Suit icons for the pips. */
+.s { --pip: url("assets/landing/corner-spades.svg"); }
+.c { --pip: url("assets/landing/corner-clubs.svg"); }
+.h { --pip: url("assets/landing/suit-hearts.svg"); }
+.d { --pip: url("assets/landing/suit-diamonds.svg"); }
+.big-card.s { --pip: url("assets/landing/suit-spades-dark.svg"); }
+.big-card.c { --pip: url("assets/landing/suit-clubs-dark.svg"); }
+
+/* Small cards (piles, In Play, lists) ------------------------------------ */
+
+.card {
+  position: relative;
+  flex: none;
+  aspect-ratio: 64 / 88;
+  border: 2px solid var(--base-white);
+  border-radius: 4px;
+  background: var(--base-white);
+  box-shadow: var(--card-shadow);
+  overflow: hidden;
+  transform: rotate(var(--r, 0deg));
+}
+
+.card > img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* Completed cards catch the light: two highlights, added with plus-lighter. */
+.card--done::before,
+.card--done::after {
+  content: "";
+  position: absolute;
+  z-index: 1;
+  mix-blend-mode: plus-lighter;
+  background-repeat: no-repeat;
+  background-size: 100% 100%;
+  pointer-events: none;
+}
+
+/* The highlight SVGs carry their blur in a margin around the 33x57 and 22x38
+   shapes, so each box is grown by that margin and pushed out by the same. */
+.card--done::before {
+  top: -4px;
+  right: -4px;
+  width: 41px;
+  height: 65px;
+  background-image: url("assets/landing/highlight-top.svg");
+  transform: scaleX(-1);
+}
+
+.card--done::after {
+  bottom: -4px;
+  left: -4px;
+  width: 30px;
+  height: 46px;
+  background-image: url("assets/landing/highlight-bottom.svg");
+  transform: scaleY(-1);
+}
+
+.card--done .pip { z-index: 2; }
+
+/* Burned cards invert: a thick dark frame and dark pips. */
+.card--burn { border-color: var(--dark-one); background: var(--dark-one); }
+.card--burn > img { border: 4px solid var(--dark-one); }
+.card--burn .pip {
+  --pip-bg: var(--dark-one);
+  --pip-fillet: url("assets/landing/round-shape-dark.svg");
+}
+.card--burn.s { --pip: url("assets/landing/corner-spades-light.svg"); }
+.card--burn.c { --pip: url("assets/landing/corner-clubs-light.svg"); }
+
+/* Fans: a row of overlapping cards that always spans its container. The gap
+   between cards is negative and worked out from the container width, so the
+   first and last card touch the edges at any width. Earlier cards sit on top. */
+.fan {
+  --n: 12;
+  --w: calc(var(--fan-h) * 64 / 88);
+  display: flex;
+  align-items: center;
+  height: var(--fan-h);
+}
+
+.fan .card {
+  height: 100%;
+  margin-right: calc((100% - var(--n) * var(--w)) / (var(--n) - 1));
+}
+
+.fan .card:last-child { margin-right: 0; }
+
+.fan .card:nth-child(1) { z-index: 12; }
+.fan .card:nth-child(2) { z-index: 11; }
+.fan .card:nth-child(3) { z-index: 10; }
+.fan .card:nth-child(4) { z-index: 9; }
+.fan .card:nth-child(5) { z-index: 8; }
+.fan .card:nth-child(6) { z-index: 7; }
+.fan .card:nth-child(7) { z-index: 6; }
+.fan .card:nth-child(8) { z-index: 5; }
+.fan .card:nth-child(9) { z-index: 4; }
+.fan .card:nth-child(10) { z-index: 3; }
+.fan .card:nth-child(11) { z-index: 2; }
+.fan .card:nth-child(12) { z-index: 1; }
+
+/* Tilt patterns, as drawn. */
+.fan--alt .card:nth-child(odd) { --r: -2deg; }
+.fan--alt .card:nth-child(even) { --r: 2deg; }
+.fan--lead .card:nth-child(odd) { --r: -2deg; }
+.fan--lead .card:nth-child(even) { --r: 2deg; }
+.fan--lead .card:first-child { --r: 0deg; }
+.fan--list .card:nth-child(odd) { --r: 3deg; }
+.fan--list .card:nth-child(even) { --r: -3deg; }
+
+/* Feature rows ----------------------------------------------------------- */
+
+.features {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.feature {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.feature--top { align-items: flex-start; }
+
+/* On desktop the text sits beside the widget, on the side the design puts it. */
+.feature--flip .feature__text { order: -1; }
+
+.feature__text {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 24px;
+  border: 1px solid var(--dark-two);
+  border-radius: 32px;
+  background: var(--dark-raised);
+}
+
+.feature__text h3 {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 18px;
+}
+
+.feature__text h3 img { width: 32px; height: 32px; display: block; flex-shrink: 0; }
+
+.feature__text p { font-size: 14px; line-height: 18px; }
+
+/* The app-screen widgets are pictures of the app, not controls. */
+.widget {
+  flex: none;
+  width: 416px;
+  padding: 24px;
+  border: 1px solid var(--dark-one);
+  border-radius: 32px;
+  background: var(--dark-zero);
+  box-shadow: var(--site-shadow);
+}
+
+.widget--done { background: var(--green-minus-three); }
+.widget--burn { background: var(--red-minus-four); }
+
+/* In Play: four columns of five cards. */
+.in-play {
+  display: flex;
+  gap: 16px;
+}
+
+.in-play__group {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  height: 250px;
+}
+
+.in-play__title {
+  width: 100%;
+  margin-bottom: 4px !important;
+  font-size: 8px;
+  font-weight: 700;
+  line-height: 10px;
+  text-align: center;
+}
+
+.in-play__title.red { color: var(--red-zero); }
+
+.in-play__stack {
+  --stack-h: 208px;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  height: var(--stack-h);
+}
+
+/* Each card is 137.5% of the column width tall; the negative margin is whatever
+   makes five of them fill the stack exactly, at any column width. */
+.in-play__stack .card {
+  width: 100%;
+  margin-bottom: calc((var(--stack-h) - 687.5%) / 4);
+}
+
+.in-play__stack .card:last-child { margin-bottom: 0; }
+.in-play__stack .card:nth-child(odd) { --r: -1deg; }
+.in-play__stack .card:nth-child(even) { --r: 1deg; }
+.in-play__stack--red .card:nth-child(odd) { --r: 1deg; }
+.in-play__stack--red .card:nth-child(even) { --r: -1deg; }
+
+/* Small pill buttons drawn inside the widgets. */
+.icon-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 64px;
+  height: 20px;
+  border: 1px solid var(--dark-line);
+  border-radius: 12px;
+  background: var(--dark-zero);
+}
+
+.icon-btn img { width: 12px; height: 12px; display: block; }
+
+/* Pile widgets (Backlog, Completed, Burn). */
+.pile {
+  --fan-h: 107px;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.pile__head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.pile__title {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 10px;
+  line-height: 12px;
+  white-space: nowrap;
+}
+
+.pile__title img { width: 20px; height: 20px; display: block; }
+.pile__title b { font-weight: 700; }
+.pile__title .count { color: var(--dark-muted); }
+.widget--done .pile__title .count { color: var(--green-zero); }
+.widget--burn .pile__title .count { color: var(--red-zero); }
+
+
+.pile__suits {
+  display: flex;
+  gap: 8px;
+  padding: 0 12px;
+}
+
+.pile__suits span {
+  flex: 1 1 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  border: 1px solid var(--dark-two);
+  border-radius: 12px;
+}
+
+.pile__suits span.on { border-color: var(--dark-three); background: var(--dark-three); }
+.pile__suits img { width: 16px; height: 16px; display: block; }
+
+.pile__pager {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 8px;
+  padding-left: 8px;
+}
+
+.pile__pager p {
+  grid-column: span 2;
+  align-self: center;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.pile__pager span {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: 24px;
+  border: 1px solid var(--dark-two);
+  border-radius: 12px;
+}
+
+.pile__pager img { width: 16px; height: 16px; display: block; }
+.widget--done .pile__pager .off { border-color: var(--green-minus-one); }
+.widget--burn .pile__pager .off { border-color: var(--red-minus-two); }
+
+/* Lists ------------------------------------------------------------------ */
+
+.lists {
+  display: flex;
+  gap: 16px;
+  align-items: flex-end;
+}
+
+.list {
+  --fan-h: 110px;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  padding: 16px 8px 16px 16px;
+  border: 1px solid var(--dark-one);
+  border-radius: 16px;
+  background: var(--dark-raised);
+  overflow: hidden;
+}
+
+.list__head { display: flex; gap: 8px; align-items: flex-start; }
+
+.list__info {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.list__info h3 {
+  margin: 0 0 4px;
+  overflow: hidden;
+  font-size: 14px;
+  font-weight: 700;
+  line-height: 18px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.list__info p {
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--dark-three);
+}
+
+.list__counts { display: flex; gap: 8px; }
+
+.list__counts span {
+  display: flex;
+  align-items: flex-end;
+  font-size: 10px;
+  line-height: 12px;
+}
+
+.list__counts .red { color: var(--red-zero); }
+.list__counts img { width: 12px; height: 12px; display: block; }
+
+.list .fan { padding-right: 8px; }
+
+.list__foot {
+  display: flex;
+  gap: 8px;
+  padding-right: 8px;
+  font-size: 10px;
+  line-height: 12px;
+  color: var(--dark-muted);
+  white-space: nowrap;
+}
+
+.list__foot b { font-weight: 700; }
+
+/* Import ----------------------------------------------------------------- */
+
+.import {
+  max-width: 466px;
+  margin: 0 auto;
+}
+
+.import__panel {
+  padding: 32px;
+  border: 1px solid var(--dark-one);
+  border-radius: 32px;
+  background: var(--dark-zero);
+  box-shadow: var(--site-shadow);
+}
+
+.import__body {
+  display: flex;
+  flex-direction: column;
+  gap: 24px;
+}
+
+.import__file {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0 24px;
+  padding: 12px 16px;
+  border: 1px solid var(--base-white);
+  border-radius: 8px;
+  background: var(--dark-one);
+}
+
+.import__file div,
+.conflict div {
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.import__file b,
+.conflict b { font-size: 14px; font-weight: 700; line-height: 18px; }
+
+.import__file span,
+.conflict span { font-size: 12px; line-height: 16px; }
+
+.import__file img { width: 24px; height: 24px; display: block; }
+
+.import__groups {
+  display: flex;
+  flex-direction: column;
+  gap: 32px;
+}
+
+.import__group {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.import__group > b { font-size: 12px; font-weight: 700; line-height: 16px; }
+
+.import__row { display: flex; gap: 8px; }
+
+.choice {
+  position: relative;
+  flex: 1 1 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  border: 1px solid var(--base-white);
+  font-weight: 700;
+  text-align: center;
+}
+
+.choice.on {
+  border-width: 2px;
+  background: var(--base-white);
+  color: var(--dark-one);
+}
+
+.choice--suit {
+  padding: 8px 24px;
+  border-radius: 64px;
+  font-size: 8px;
+  line-height: 10px;
+}
+
+.choice--suit img { width: 20px; height: 20px; display: block; }
+
+.choice--deck {
+  padding: 12px 16px;
+  border-radius: 40px;
+  font-size: 12px;
+  line-height: 16px;
+}
+
+/* A 1px outline is 1px thinner than the selected 2px one; the pad keeps the
+   label from shifting. */
+.choice:not(.on) { padding-top: 9px; padding-bottom: 9px; }
+.choice--deck:not(.on) { padding-top: 13px; padding-bottom: 13px; }
+
+.choice i {
+  position: absolute;
+  bottom: -12px;
+  left: 50%;
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--red-zero);
+  color: var(--base-white);
+  font-size: 8px;
+  font-style: normal;
+  font-weight: 700;
+  line-height: 10px;
+  transform: translateX(-50%);
+}
+
+.choice:not(.on) i { bottom: -11px; }
+
+.conflicts { display: flex; flex-direction: column; gap: 12px; }
+
+.conflict {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px 16px;
+  border: 2px solid var(--red-zero);
+  border-radius: 8px;
+  background: var(--red-minus-one);
+}
+
+.conflict img { width: 16px; height: 16px; display: block; }
+
+/* Footer ----------------------------------------------------------------- */
+
+.lp-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  text-align: center;
+}
+
+.lp-footer nav { display: flex; gap: 32px; }
+
+/* Footer Button component: Default and Hover. */
+.footer-link {
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--dark-two);
+  text-decoration: none;
+  text-underline-position: from-font;
+}
+
+.footer-link:hover,
+.footer-link:focus-visible { text-decoration: underline; }
+
+.lp-footer__note {
+  font-size: 14px;
+  line-height: 20px;
+  color: var(--dark-two);
+}
+
+.lp-footer__copy {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--dark-line);
+}
+
+/* Mobile ------------------------------------------------------------------
+   The 402 frame: everything stacks, text cards sit above their widgets. */
+
+@media (max-width: 739px) {
+  .lp { padding-top: 48px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .lp-rule { margin: 40px 0; }
+
+  .lp-head h2 { line-height: 38px; }
+  .lp-head p { font-size: 14px; }
+
+  .lp-hero { gap: 48px; }
+  .lp-hero__top { gap: 32px; }
+  .lp-hero h1 { font-size: 32px; line-height: 38px; }
+  .lp-hero br,
+  .lp-footer__note br { display: none; }
+  .lp-head--split em { display: block; }
+  .lp-hero__sub { font-size: 14px; }
+  .lp-hero .button { width: 100%; }
+
+  .suit-bar {
+    align-self: stretch;
+    justify-content: space-between;
+    gap: 0;
+  }
+  .suit-bar span { gap: 4px; font-size: 12px; }
+  .suit-bar img { width: 16px; height: 16px; }
+  .suit-bar .lg { display: none; }
+  .suit-bar .sm { display: block; }
+
+  .suits {
+    display: grid;
+    grid-template-columns: repeat(2, 152px);
+    justify-content: space-evenly;
+    row-gap: 32px;
+  }
+
+  .feature,
+  .feature--top { flex-direction: column; align-items: stretch; }
+  .feature__text { order: -1; align-self: flex-start; flex: none; gap: 8px; }
+  .feature__text h3 img { width: 24px; height: 24px; }
+  .widget { width: 100%; }
+
+  .lists {
+    align-items: stretch;
+    margin: 0 -16px;
+    padding: 0 16px;
+    overflow-x: auto;
+    scroll-snap-type: x mandatory;
+    scroll-padding: 0 16px;
+    scrollbar-width: none;
+  }
+  .lists::-webkit-scrollbar { display: none; }
+  .list { flex: 0 0 300px; scroll-snap-align: start; }
+
+  .import__panel { padding: 32px; }
+  .choice--suit { padding-left: 8px; padding-right: 8px; }
+
+  .lp-footer nav { flex-direction: column; align-items: center; }
+}
+
+/* A phone narrower than the 402 frame: let the four-suit grid and widgets
+   breathe rather than overflow. */
+@media (max-width: 360px) {
+  .suits { grid-template-columns: repeat(2, minmax(0, 152px)); }
+  .widget { padding: 16px; }
+  .import__panel { padding: 20px; }
+}

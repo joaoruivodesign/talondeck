@@ -1,0 +1,18 @@
+<svg preserveAspectRatio="none" overflow="visible" style="display: block;" width="30" height="46" viewBox="0 0 30 46" fill="none" xmlns="http://www.w3.org/2000/svg">
+<g id="Highlight" filter="url(#filter0_if_8464_162890)" style="mix-blend-mode:plus-lighter">
+<path d="M26 4L17.2 4L4 27.4084L4 42L26 4Z" fill="#F9FBB0" fill-opacity="0.5"/>
+</g>
+<defs>
+<filter id="filter0_if_8464_162890" x="0" y="0" width="30" height="46" filterUnits="userSpaceOnUse" color-interpolation-filters="sRGB">
+<feFlood flood-opacity="0" result="BackgroundImageFix"/>
+<feBlend mode="normal" in="SourceGraphic" in2="BackgroundImageFix" result="shape"/>
+<feColorMatrix in="SourceAlpha" type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 127 0" result="hardAlpha"/>
+<feOffset/>
+<feGaussianBlur stdDeviation="2"/>
+<feComposite in2="hardAlpha" operator="arithmetic" k2="-1" k3="1"/>
+<feColorMatrix type="matrix" values="0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0.5 0"/>
+<feBlend mode="normal" in2="shape" result="effect1_innerShadow_8464_162890"/>
+<feGaussianBlur stdDeviation="2" result="effect2_foregroundBlur_8464_162890"/>
+</filter>
+</defs>
+</svg>
