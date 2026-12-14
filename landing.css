@@ -587,6 +587,7 @@
   border: 1px solid var(--dark-one);
   border-radius: 16px;
   background: var(--dark-raised);
+  box-shadow: var(--site-shadow);
   overflow: hidden;
 }
 
@@ -850,6 +851,12 @@
     justify-content: space-evenly;
     row-gap: 32px;
   }
+  /* Smaller stacks, for some air between the two columns. Sized directly, not
+     scaled: a scaled 3px border lands between pixels and the dark seam inside
+     it comes back. */
+  .big-stack { width: 122px; height: 164px; }
+  .big-card { width: 116px; height: 160px; margin: -80px 0 0 -58px; }
+  .big-card .pip { --pip-pad: 2px; --pip-icon: 14px; }
 
   .feature,
   .feature--top { flex-direction: column; align-items: stretch; }
@@ -859,8 +866,10 @@
 
   .lists {
     align-items: stretch;
-    margin: 0 -16px;
-    padding: 0 16px;
+    /* Room above and below for the lists' shadow, which the scroller would
+       otherwise clip; the negative margin keeps the layout where it was. */
+    margin: -27px -16px;
+    padding: 27px 16px;
     overflow-x: auto;
     scroll-snap-type: x mandatory;
     scroll-padding: 0 16px;
