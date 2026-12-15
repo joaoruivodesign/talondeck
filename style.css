@@ -13,9 +13,9 @@
   --dark-three: #d2cbcf;
   --base-white: #ffffff;
   --red-zero: #f44b4b;
+  --red-minus-one: #793636;
+  --dark-line: #484848;
 
-  --gutter: 20px;
-  --measure: 34rem;   /* reading width for the document pages */
 }
 
 * { box-sizing: border-box; }
@@ -67,71 +67,131 @@ img { max-width: 100%; }
 
 .button img { width: 24px; height: 24px; display: block; flex-shrink: 0; }
 
-/* Document pages (privacy, support) --------------------------------------
-   Served to talondeck-privacy and talondeck-support. */
+/* Link Button (Figma 8466:211498) ---------------------------------------
+   Grey bold text that underlines on hover, with an optional 16px icon in front
+   (the back chevron on the document pages). Used by the footer on every page. */
 
-.doc {
-  max-width: var(--measure);
-  margin: 0 auto;
-  padding: 48px var(--gutter) 72px;
+.link-button {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 16px;
+  font-weight: 700;
+  line-height: 18px;
+  color: var(--dark-two);
+  text-decoration: none;
+  text-underline-position: from-font;
 }
 
-.doc__back {
-  display: inline-block;
-  margin-bottom: 32px;
-  font-size: 13px;
-  font-weight: 700;
-  letter-spacing: 0.06em;
-  text-transform: uppercase;
-  text-decoration: none;
+.link-button:hover,
+.link-button:focus-visible { text-decoration: underline; }
+
+.link-button img { width: 16px; height: 16px; display: block; flex-shrink: 0; }
+
+/* Rule and footer, shared by the landing page and the document pages. */
+
+.site-rule {
+  height: 1px;
+  margin: 64px 0;
+  border: 0;
+  background: var(--red-minus-one);
+}
+
+.site-footer {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  text-align: center;
+}
+
+.site-footer p { margin: 0; }
+
+.site-footer nav { display: flex; gap: 32px; }
+
+.site-footer__note {
+  font-size: 14px;
+  line-height: 20px;
   color: var(--dark-two);
 }
 
-.doc__back:hover { color: var(--dark-three); }
+.site-footer__copy {
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--dark-line);
+}
+
+/* Document pages (privacy, support) --------------------------------------
+   Figma 8477:32089 and 8477:32090: a 700px column, 20px section titles with
+   the text 4px under them, grey bold questions in the FAQ. */
+
+.doc {
+  max-width: calc(700px + 2 * 16px);
+  margin: 0 auto;
+  padding: 80px 16px calc(80px + env(safe-area-inset-bottom));
+}
+
+.doc__body {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 32px;
+}
+
+.doc__body > * { margin: 0; }
+
+.doc__body p,
+.doc__body ul { margin: 0; font-size: 16px; line-height: 22px; }
+
+.doc a:not(.link-button) { text-underline-position: from-font; }
+
+.doc__title { display: flex; flex-direction: column; gap: 4px; }
 
 .doc h1 {
-  margin: 0 0 8px;
-  font-size: 34px;
+  margin: 0;
+  font-size: 32px;
   font-weight: 700;
-  line-height: 1.15;
+  line-height: normal;
+}
+
+.doc__body .doc__updated { color: var(--dark-two); line-height: normal; }
+
+.doc section,
+.doc__q {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  width: 100%;
 }
 
 .doc h2 {
-  margin: 44px 0 12px;
+  margin: 0;
   font-size: 20px;
   font-weight: 700;
+  line-height: normal;
 }
+
+.doc .doc__faq { gap: 16px; }
 
 .doc h3 {
-  margin: 28px 0 6px;
+  margin: 0;
   font-size: 16px;
   font-weight: 700;
-  color: var(--dark-three);
-}
-
-.doc p,
-.doc li { color: rgba(255, 255, 255, 0.72); }
-
-.doc ul { padding-left: 20px; }
-
-.doc li { margin-bottom: 6px; }
-
-.doc__updated {
-  margin: 0 0 32px;
-  font-size: 13px;
+  line-height: normal;
   color: var(--dark-two);
 }
 
-.doc__lede { font-size: 17px; }
+.doc ul { padding-left: 24px; }
 
-hr {
-  margin: 48px 0 0;
-  border: 0;
-  border-top: 1px solid var(--dark-one);
-}
+.doc li + li { margin-top: 2px; }
 
-.doc footer {
-  margin-top: 24px;
-  font-size: 13px;
-  color: var(--dark-two);
+.doc ul + p,
+.doc p + ul { margin-top: 4px; }
+
+@media (max-width: 739px) {
+  .doc { padding-top: 24px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .doc__body { gap: 24px; }
+  .site-rule { margin: 40px 0; }
+  .site-footer nav { flex-direction: column; align-items: center; }
+  .site-footer__note br { display: none; }
 }

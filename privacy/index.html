@@ -19,43 +19,85 @@
 <link rel="stylesheet" href="../style.css">
 </head>
 <body>
-<article class="doc">
-  <a class="doc__back" href="../">← TalonDeck</a>
+<main class="doc">
+  <article class="doc__body">
+    <a class="link-button" href="../"><img src="../assets/icon-back.svg" alt="">TalonDeck</a>
 
-  <h1>TalonDeck Privacy Policy</h1>
-  <p class="doc__updated">Last updated: September 28, 2026</p>
+    <div class="doc__title">
+      <h1>Privacy Policy</h1>
+      <p class="doc__updated"><strong>Last updated:</strong> December 15, 2026</p>
+    </div>
 
-  <p class="doc__lede">TalonDeck (“the app”, “we”, “us”) is a personal media backlog tracker for movies, TV shows, books, and games. This policy explains what data the app handles. We designed TalonDeck to keep your data on your device.</p>
+    <p>TalonDeck (“the app”, “we”, “us”) is a personal media backlog tracker for movies, TV shows, books, and games. This policy explains what data the app handles. We designed TalonDeck to keep your data on your device.</p>
 
-  <h2>Data we collect</h2>
-  <p>We do not collect, sell, or share personal information. TalonDeck has no user accounts, no advertising, and no analytics or tracking SDKs.</p>
+    <section>
+      <h2>Data we collect</h2>
+      <p>We do not collect, sell, or share personal information. TalonDeck has no user accounts, no advertising, and no analytics or tracking SDKs.</p>
+    </section>
 
-  <h2>Data stored on your device</h2>
-  <p>The cards you create (titles, suits, progress, notes, and similar) are stored locally on your device using Apple’s SwiftData. This data never leaves your device except through Apple’s own iCloud device backup if you have that enabled, which is governed by <a href="https://www.apple.com/legal/privacy/">Apple’s Privacy Policy</a>.</p>
+    <section>
+      <h2>Data stored on your device</h2>
+      <p>Your cards (titles, suits, progress, notes, rankings, and similar) and your lists are stored on your device. TalonDeck also keeps a few automatic backups of your library on the device, so you can restore missing cards from the Profile tab.</p>
+    </section>
 
-  <h2>Information sent when you search</h2>
-  <p>When you search to add a card, your search text is sent to our request proxy and forwarded to the relevant catalog provider so we can return matching results and cover art:</p>
-  <ul>
-    <li>The Movie Database (TMDB) for movies and TV shows — <a href="https://www.themoviedb.org/privacy-policy">privacy policy</a></li>
-    <li>IGDB / Twitch for games — <a href="https://www.twitch.tv/p/legal/privacy-notice/">privacy notice</a></li>
-    <li>Open Library for books — <a href="https://openlibrary.org/privacy">privacy policy</a></li>
-  </ul>
-  <p>These requests contain only your search query and are not linked to your identity. Our proxy exists solely to keep API credentials off your device and does not store personal information. Cover images are loaded directly from these providers’ public image servers.</p>
+    <section>
+      <h2>iCloud sync</h2>
+      <p>If you’re signed in to iCloud, your cards sync between your devices through your private iCloud database. We can’t see or access it. Lists are not synced and stay on the device that made them. You can manage iCloud for TalonDeck in your device’s settings. iCloud is governed by <a href="https://www.apple.com/legal/privacy/">Apple’s Privacy Policy</a>.</p>
+    </section>
 
-  <h2>Purchases</h2>
-  <p>TalonDeck is free to try for 14 days, then unlocked with a one-time in-app purchase. Optional tips are one-time purchases too. There is no subscription. All purchases are handled entirely by Apple. We do not receive or store your payment information. Purchases are governed by <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple’s terms</a>.</p>
+    <section>
+      <h2>Information sent when you search</h2>
+      <p>When you search to add a card, your search text is sent to the catalog that covers that kind of media, so we can return matching results and cover art:</p>
+      <ul>
+        <li>Movies and TV shows: The Movie Database (TMDB), through our request proxy. <a href="https://www.themoviedb.org/privacy-policy">Privacy Policy</a></li>
+        <li>Games: IGDB (Twitch), through our request proxy. <a href="https://www.twitch.tv/p/legal/privacy-notice/">Privacy Notice</a></li>
+        <li>Books: Open Library, directly from your device, or through our proxy if Open Library can’t be reached. <a href="https://openlibrary.org/privacy">Privacy Policy</a>. Book covers may also be looked up with Apple’s iTunes Search.</li>
+      </ul>
+      <p>These requests contain only what you searched for and are not linked to your identity. Our proxy exists to keep API credentials off your device and does not store your searches. Cover images load directly from these providers’ public image servers. Importing a library works the same way: the file is read on your device, and each title in it is looked up as a search.</p>
+    </section>
 
-  <h2>Children’s privacy</h2>
-  <p>TalonDeck is not directed at children under 13 and does not knowingly collect personal information from them.</p>
+    <section>
+      <h2>Sharing cards and lists</h2>
+      <p>A card or list link carries only what’s needed to show it: the catalog IDs of its cards and, for a list, its title, description, and the name you typed, if any. When someone opens a link, talondeck.app uses these to look up the cards and build the page. We don’t store who shared or opened a link.</p>
+    </section>
 
-  <h2>Changes to this policy</h2>
-  <p>If this policy changes, we will update the date above and post the revised version at this URL.</p>
+    <section>
+      <h2>Our servers</h2>
+      <p>Our website and request proxy run on Cloudflare. Like any web server, Cloudflare receives the IP address of each request. Our proxy uses it only to limit how many requests one device can make per minute, and does not keep it. Cloudflare may keep short-lived request logs under its own <a href="https://www.cloudflare.com/privacypolicy/">Privacy Policy</a>.</p>
+    </section>
 
-  <h2>Contact</h2>
-  <p>Questions about this policy? Contact us at <a href="mailto:talondeck@gmail.com">talondeck@gmail.com</a>.</p>
+    <section>
+      <h2>Purchases</h2>
+      <p>TalonDeck is free to try for 14 days, then unlocked with a one-time in-app purchase. Optional tips are one-time purchases too. There is no subscription. All purchases are handled entirely by Apple. We do not receive or store your payment information. Purchases are governed by <a href="https://www.apple.com/legal/internet-services/itunes/dev/stdeula/">Apple’s terms</a>.</p>
+    </section>
 
-  <hr>
-  <footer>© 2026 João Ruivo · <a href="../support/">Support</a></footer>
-</article>
+    <section>
+      <h2>Children’s privacy</h2>
+      <p>TalonDeck is not directed at children under 13 and does not knowingly collect personal information from them.</p>
+    </section>
+
+    <section>
+      <h2>Changes to this policy</h2>
+      <p>If this policy changes, we will update the date above and post the revised version at this URL.</p>
+    </section>
+
+    <section>
+      <h2>Contact</h2>
+      <p>Questions about this policy? Contact us at <a href="mailto:talondeck@gmail.com">talondeck@gmail.com</a>.</p>
+    </section>
+  </article>
+
+  <hr class="site-rule">
+
+  <footer class="site-footer">
+    <nav>
+      <a class="link-button" href="../">Home</a>
+      <a class="link-button" href="../support/">Support</a>
+      <a class="link-button" href="mailto:talondeck@gmail.com">Contact</a>
+    </nav>
+    <p class="site-footer__note">This product uses the TMDB API, the IGDB API and the Open Library API<br> but it is not endorsed or certified by any of those companies.</p>
+    <p class="site-footer__copy">© 2026 João Ruivo</p>
+  </footer>
+</main>
 </body>
 </html>
