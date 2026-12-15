@@ -165,7 +165,6 @@
   border-radius: 6px;
   background: var(--base-white);
   box-shadow: var(--card-shadow);
-  overflow: hidden;
   transform: rotate(var(--r, 0deg));
 }
 
@@ -248,6 +247,64 @@
 
 .big-card .pip { --pip-pad: 3px; --pip-icon: 16px; }
 
+/* Corner tabs without seams. With the poster running under each tab, the
+   tab's edges and the border's were both antialiased against it, and a dark
+   hairline showed where they met. So the card doesn't clip: the poster clips
+   itself to the inside of the border, the tab covers the border too (in the
+   border's own colour), and its fillets reach 1px into the tab so no gap is
+   left between them. */
+.card,
+.big-card {
+  --b: 2px;
+  overflow: visible;
+}
+
+.big-card { --b: 3px; }
+
+.card > img,
+.big-card > img { border-radius: calc(var(--radius) - var(--b)); overflow: hidden; }
+
+.card { --radius: 4px; }
+.big-card { --radius: 6px; }
+
+.card .pip,
+.big-card .pip {
+  top: calc(-1 * var(--b));
+  left: calc(-1 * var(--b));
+  width: calc(var(--pip-icon) + 2 * var(--pip-pad) + var(--b));
+  height: calc(var(--pip-icon) + 2 * var(--pip-pad) + var(--b));
+  border-top-left-radius: var(--radius);
+  background-position: calc(var(--b) + var(--pip-pad)) calc(var(--b) + var(--pip-pad));
+}
+
+.card .pip + .pip,
+.big-card .pip + .pip {
+  top: auto;
+  left: auto;
+  right: calc(-1 * var(--b));
+  bottom: calc(-1 * var(--b));
+}
+
+.card .pip::before,
+.big-card .pip::before {
+  top: var(--b);
+  left: calc(100% - 1px);
+  width: 9px;
+  background:
+    linear-gradient(var(--pip-bg), var(--pip-bg)) 0 0 / 1px 100% no-repeat,
+    var(--pip-fillet) 1px 0 / 8px 8px no-repeat;
+}
+
+.card .pip::after,
+.big-card .pip::after {
+  top: calc(100% - 1px);
+  left: var(--b);
+  height: 9px;
+  background:
+    linear-gradient(var(--pip-bg), var(--pip-bg)) 0 0 / 100% 1px no-repeat,
+    var(--pip-fillet) 0 1px / 8px 8px no-repeat;
+}
+
 /* Suit icons for the pips. */
 .s { --pip: url("assets/landing/corner-spades.svg"); }
 .c { --pip: url("assets/landing/corner-clubs.svg"); }
@@ -266,7 +323,6 @@
   border-radius: 4px;
   background: var(--base-white);
   box-shadow: var(--card-shadow);
-  overflow: hidden;
   transform: rotate(var(--r, 0deg));
 }
 
@@ -309,6 +365,13 @@
   background-image: url("assets/landing/highlight-bottom.svg");
   transform: scaleY(-1);
 }
+
+/* The card no longer clips (see the corner tabs), so each highlight clips
+   itself to the inside of the border. Its box sits 4px out from there on two
+   sides; the flip that places it is applied after the clip, so both read the
+   same in their own space. */
+.card--done::before,
+.card--done::after { clip-path: inset(4px 0 0 4px round 2px 0 0 0); }
 
 .card--done .pip { z-index: 2; }
 

@@ -171,63 +171,9 @@
 .share__list .icon-btn:hover,
 .share__list .icon-btn:focus-visible { border-color: var(--dark-two); }
 
-/* Corner tabs without seams. The poster used to run under each tab, so where
-   the tab met the border both edges were antialiased against it and a dark
-   hairline showed. Here the card doesn't clip: the poster clips itself to the
-   inside of the border, and the tab covers the border too (white on white),
-   with its fillets reaching 1px into the tab so no gap is left between them. */
-.share .card,
-.share .big-card {
-  --b: 2px;
-  overflow: visible;
-}
-
-.share .big-card { --b: 3px; }
-
-.share .card > img,
-.share .big-card > img,
-.share .card__name { border-radius: calc(var(--radius) - var(--b)); overflow: hidden; }
-
-.share .card { --radius: 4px; }
-.share .big-card { --radius: 6px; }
-
-.share .card .pip,
-.share .big-card .pip {
-  top: calc(-1 * var(--b));
-  left: calc(-1 * var(--b));
-  width: calc(var(--pip-icon) + 2 * var(--pip-pad) + var(--b));
-  height: calc(var(--pip-icon) + 2 * var(--pip-pad) + var(--b));
-  border-top-left-radius: var(--radius);
-  background-position: calc(var(--b) + var(--pip-pad)) calc(var(--b) + var(--pip-pad));
-}
-
-.share .card .pip + .pip,
-.share .big-card .pip + .pip {
-  top: auto;
-  left: auto;
-  right: calc(-1 * var(--b));
-  bottom: calc(-1 * var(--b));
-}
-
-.share .card .pip::before,
-.share .big-card .pip::before {
-  top: var(--b);
-  left: calc(100% - 1px);
-  width: 9px;
-  background:
-    linear-gradient(var(--pip-bg), var(--pip-bg)) 0 0 / 1px 100% no-repeat,
-    var(--pip-fillet) 1px 0 / 8px 8px no-repeat;
-}
-
-.share .card .pip::after,
-.share .big-card .pip::after {
-  top: calc(100% - 1px);
-  left: var(--b);
-  height: 9px;
-  background:
-    linear-gradient(var(--pip-bg), var(--pip-bg)) 0 0 / 100% 1px no-repeat,
-    var(--pip-fillet) 0 1px / 8px 8px no-repeat;
-}
+/* The title placeholder clips to the inside of the border, as the poster
+   does (see the corner tabs in landing.css). */
+.card__name { border-radius: calc(var(--radius) - var(--b)); overflow: hidden; }
 
 /* A card whose poster is missing or failed shows its title instead. */
 .card__name {
