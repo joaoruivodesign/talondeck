@@ -108,7 +108,7 @@ async function fill(request, env, templatePath, data, meta, title) {
     `<meta property="og:url" content="${escapeHTML(meta.url)}">`,
     `<meta property="og:title" content="${escapeHTML(meta.title ?? "TalonDeck")}">`,
     `<meta property="og:description" content="${escapeHTML(meta.description ?? "All your media under one app.")}">`,
-    `<meta property="og:image" content="${escapeHTML(meta.image ?? `${ORIGIN}/assets/screenshot-deck.jpg`)}">`,
+    `<meta property="og:image" content="${escapeHTML(meta.image ?? `${ORIGIN}/assets/og-image.jpg`)}">`,
     `<meta name="twitter:card" content="${meta.card ?? "summary_large_image"}">`,
     `<script id="share-data" type="application/json">${scriptJSON(data)}</script>`,
   ].join("\n");
