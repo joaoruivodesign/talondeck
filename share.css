@@ -1,0 +1,202 @@
+/* The share pages, /c/ (one card) and /l/ (a list). Figma "Sharing Cards"
+   (8487:163847) and "Sharing Lists" (8487:163848): the logo, a heading, what was
+   shared, the button, then the shared rule and footer. Loaded after style.css
+   and landing.css, whose big card, pips and list panel these pages reuse. */
+
+.share {
+  width: 100%;
+  max-width: calc(700px + 2 * 16px);
+  margin: 0 auto;
+  padding: 80px 16px calc(80px + env(safe-area-inset-bottom));
+}
+
+.share p { margin: 0; }
+
+.share__body {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 40px;
+  text-align: center;
+}
+
+.share__logo { display: block; width: 311px; height: 48px; }
+
+.share h1 {
+  margin: 0;
+  font-size: 40px;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.share__actions {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+}
+
+/* "Already have the app?" and a Link Button. */
+.share__open {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  font-size: 14px;
+  line-height: 18px;
+  color: var(--dark-two);
+}
+
+[hidden] { display: none !important; }
+
+/* One card (Figma "Container", 8487:163735): the share image, smaller. ------ */
+
+.share__card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 32px;
+  width: 400px;
+  max-width: 100%;
+  padding: 16px 32px 32px;
+  border: 1px solid var(--dark-two);
+  border-radius: 32px;
+  background: var(--dark-zero);
+  box-shadow: var(--site-shadow);
+  overflow: hidden;
+}
+
+.share__top {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+}
+
+.share__name { width: 100%; }
+
+.share__name h2 {
+  margin: 0;
+  font-size: 20px;
+  font-weight: 700;
+  line-height: normal;
+}
+
+.share__name p { font-size: 16px; line-height: 22px; }
+
+/* The landing page's big card, standing still in the flow. The doubled class
+   keeps its size over the landing page's smaller phone one. */
+.share__card .big-card {
+  position: relative;
+  top: auto;
+  left: auto;
+  flex: none;
+  width: 145px;
+  height: 200px;
+  margin: 0;
+  animation: none;
+  transform: none;
+}
+
+.share__card .big-card .pip { --pip-pad: 3px; --pip-icon: 16px; }
+
+/* Card Info: how long it takes, then its genres. */
+.share__info {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  width: 100%;
+}
+
+.share__info p {
+  display: flex;
+  align-items: center;
+  gap: 32px;
+}
+
+.share__info img { flex: none; width: 20px; height: 20px; display: block; }
+
+.share__info span {
+  flex: 1 1 0;
+  min-width: 0;
+  overflow: hidden;
+  font-size: 12px;
+  line-height: 16px;
+  color: #e7e7e7; /* dark/7 */
+  text-align: right;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* A list (Figma "Lists", the app's own list card) at 400 wide. ------------ */
+
+.share__list {
+  flex: none;
+  width: 400px;
+  max-width: 100%;
+  /* Figma draws the 1px border inside the 16/8 padding. */
+  padding: 15px 7px 15px 15px;
+  text-align: left;
+}
+
+/* The app spreads a short list a little and overlaps a long one until it fits
+   (PickFanView): the step between cards is at most 90% of a card and never
+   less than 8px, and the fan sits centred. */
+.share__list .fan { justify-content: center; }
+
+/* Still, as the app's list card is: the landing page's idle sway is off. */
+.share__list .fan .card {
+  animation: none;
+  height: var(--fan-h);
+  margin-right: calc(clamp(8px, (100% - var(--w)) / max(var(--n) - 1, 1), var(--w) * 0.9) - var(--w));
+}
+
+.share__list .fan .card:last-child { margin-right: 0; }
+
+/* Every suit is counted; one the list has none of is dimmed, as in the app.
+   The icon is a mask so it takes the count's colour. */
+.share__list .list__counts { color: var(--base-white); }
+
+.share__list .list__counts i {
+  width: 12px;
+  height: 12px;
+  background: currentColor;
+  -webkit-mask: var(--icon) center / contain no-repeat;
+  mask: var(--icon) center / contain no-repeat;
+}
+
+.share__list .list__counts .none { color: var(--dark-line); }
+.share__list .list__counts .red.none { color: #463333; } /* red/-3 */
+
+/* The share pill copies or shares this page's link. */
+.share__list .icon-btn { padding: 0; cursor: pointer; }
+.share__list .icon-btn:hover,
+.share__list .icon-btn:focus-visible { border-color: var(--dark-two); }
+
+/* A card whose poster is missing or failed shows its title instead. */
+.card__name {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 8px;
+  font-size: 11px;
+  font-weight: 700;
+  line-height: 13px;
+  text-align: center;
+  color: var(--dark-zero);
+}
+
+.big-card .card__name { font-size: 16px; line-height: 20px; }
+
+.h > .card__name,
+.d > .card__name { color: var(--base-white); background: var(--red-zero); }
+
+@media (max-width: 739px) {
+  .share { padding-top: 48px; padding-bottom: calc(16px + env(safe-area-inset-bottom)); }
+  .share h1 { font-size: 32px; }
+  .share__card,
+  .share__list { width: 100%; }
+}

@@ -12,272 +12,201 @@
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;700&display=swap" rel="stylesheet">
+<!-- The Worker (worker/index.js) adds the Open Graph tags and a #share-data block with the list's cards; the script below draws them. -->
 <link rel="stylesheet" href="/style.css">
-<style>
-  /* Pick-page styling lives here, like the card page's: style.css is shared with
-     the privacy and support pages, and none of this applies to them. */
-
-  body {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    padding: 32px 20px calc(32px + env(safe-area-inset-bottom));
-  }
-
-  /* Same glow as the card page. */
-  .glow {
-    position: fixed;
-    inset: 0;
-    pointer-events: none;
-    background: radial-gradient(45.5% 80.6% at 50% 75.8%,
-                rgba(244, 75, 75, 0.18) 0%, rgba(244, 75, 75, 0) 100%);
-  }
-
-  .content {
-    position: relative;
-    width: 100%;
-    max-width: 380px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 24px;
-    text-align: center;
-  }
-
-  .masthead {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 8px;
-  }
-
-  .masthead img { width: 200px; max-width: 100%; height: auto; display: block; }
-
-  .masthead p { margin: 0; font-size: 15px; color: var(--dark-three); }
-
-  .titleblock { display: flex; flex-direction: column; gap: 6px; width: 100%; }
-
-  .titleblock h1 {
-    margin: 0;
-    font-size: 26px;
-    font-weight: 700;
-    line-height: 30px;
-    overflow-wrap: anywhere;
-  }
-
-  .titleblock p { margin: 0; font-size: 15px; line-height: 22px; overflow-wrap: anywhere; }
-
-  .byline { font-weight: 700; color: var(--dark-three); }
-
-  .meta {
-    display: flex;
-    justify-content: center;
-    gap: 12px;
-    font-size: 13px;
-    font-weight: 700;
-    color: var(--dark-three);
-  }
-
-  .meta .suit--red { color: var(--red-zero); }
-  .meta .suit--none { color: var(--dark-two); }
-
-  /* The grid of cards ----------------------------------------------------------
-     Three across, like the app. Every card dimension is in cqw — a percentage of
-     the card's own width — so the same proportions hold at any column width. */
-
-  .grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 18px 12px;
-    width: 100%;
-  }
-
-  .card {
-    container-type: inline-size;
-    position: relative;
-    aspect-ratio: 64 / 88;
-    background: var(--base-white);
-    border-radius: 5%;
-    box-shadow: 0 0 6px rgba(0, 0, 0, 0.5);
-  }
-
-  .card__face {
-    position: absolute;
-    inset: 2.6cqw;
-    border-radius: 2.6cqw;
-    overflow: hidden;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-  }
-
-  /* No poster: the app's title placeholder — a suit-coloured field with the title
-     written on it, so a list of placeholders can still be told apart. */
-  .card--spades .card__face,
-  .card--clubs .card__face { background: var(--dark-two); color: var(--dark-one); }
-
-  .card--hearts .card__face,
-  .card--diamonds .card__face { background: #793636; color: var(--red-zero); }
-
-  .card__title {
-    width: 88%;
-    font-size: 11.8cqw;
-    font-weight: 700;
-    line-height: 1.2;
-    overflow-wrap: anywhere;
-    display: -webkit-box;
-    -webkit-line-clamp: 4;
-    -webkit-box-orient: vertical;
-    overflow: hidden;
-  }
-
-  .card__art {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .card__corner { position: absolute; width: 33.72%; height: auto; }
-  .card__corner--tl { top: 0; left: 0; }
-  .card__corner--br { bottom: 0; right: 0; transform: rotate(180deg); }
-
-  .actions { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
-  .actions .button { width: 100%; box-sizing: border-box; }
-
-  .secondary {
-    font-size: 14px;
-    line-height: 20px;
-    color: var(--dark-three);
-    text-decoration: underline;
-    text-underline-offset: 3px;
-  }
-
-  .note { margin: 0; font-size: 13px; color: var(--dark-two); }
-
-  [hidden] { display: none !important; }
-</style>
+<link rel="stylesheet" href="/landing.css">
+<link rel="stylesheet" href="/share.css">
 </head>
 <body>
-<div class="glow"></div>
+<main class="share">
+  <div class="share__body">
+    <a href="/"><img class="share__logo" src="/assets/landing/logomark-horizontal.svg" alt="TalonDeck" width="311" height="48"></a>
+    <h1 id="heading">Download the app to check the list shared with you</h1>
 
-<main class="content">
-  <div class="masthead">
-    <img src="/assets/logomark.svg" alt="TalonDeck" width="200" height="31">
-    <p>Interactive media tracker</p>
+    <div class="list share__list" id="shared" hidden>
+      <div class="list__head">
+        <div class="list__info">
+          <div>
+            <h3 id="title"></h3>
+            <p id="subtitle" hidden></p>
+          </div>
+          <p class="list__counts" id="counts"></p>
+        </div>
+        <button class="icon-btn" id="sharePill" type="button" aria-label="Share this list"><img src="/assets/landing/icon-share.svg" alt=""></button>
+      </div>
+      <div class="fan fan--list" id="fan" aria-hidden="true"></div>
+      <p class="list__foot" id="foot"></p>
+    </div>
+
+    <div class="suits" id="fallback" hidden>
+        <div class="suit">
+          <h3><img src="/assets/landing/suit-head-spades.svg" alt="" width="24" height="24">Movies</h3>
+          <div class="big-stack" aria-hidden="true">
+            <div class="big-card s" style="--r:-9deg;--sp:4.25s;--sd:-0.64s"><img src="/assets/landing/p-godfather.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+            <div class="big-card s" style="--r:2deg;--sp:4.90s;--sd:-0.36s"><img src="/assets/landing/p-godfather.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+            <div class="big-card s" style="--r:-2deg;--sp:4.67s;--sd:-1.71s"><img src="/assets/landing/p-godfather.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+          </div>
+          <p>Track minutes watched and movies finished.</p>
+        </div>
+        <div class="suit">
+          <h3><img src="/assets/landing/suit-hearts.svg" alt="" width="24" height="24">TV Shows</h3>
+          <div class="big-stack" aria-hidden="true">
+            <div class="big-card h red" style="--r:-9deg;--sp:3.72s;--sd:-1.89s"><img src="/assets/landing/p-breakingbad.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+            <div class="big-card h red" style="--r:2deg;--sp:3.67s;--sd:-1.59s"><img src="/assets/landing/p-breakingbad.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+            <div class="big-card h red" style="--r:2deg;--sp:3.74s;--sd:-0.34s"><img src="/assets/landing/p-breakingbad.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+          </div>
+          <p>Track episodes watched and seasons finished.</p>
+        </div>
+        <div class="suit">
+          <h3><img src="/assets/landing/suit-head-clubs.svg" alt="" width="24" height="24">Books</h3>
+          <div class="big-stack" aria-hidden="true">
+            <div class="big-card c" style="--r:-9deg;--sp:4.45s;--sd:-3.68s"><img src="/assets/landing/p-dune.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+            <div class="big-card c" style="--r:2deg;--sp:3.85s;--sd:-0.86s"><img src="/assets/landing/p-dune.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+            <div class="big-card c" style="--r:-2deg;--sp:4.85s;--sd:-4.60s"><img src="/assets/landing/p-1984.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+          </div>
+          <p>Track pages read and books finished.</p>
+        </div>
+        <div class="suit">
+          <h3><img src="/assets/landing/suit-diamonds.svg" alt="" width="24" height="24">Games</h3>
+          <div class="big-stack" aria-hidden="true">
+            <div class="big-card d red" style="--r:-9deg;--sp:4.75s;--sd:-1.89s"><img src="/assets/landing/p-eldenring.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+            <div class="big-card d red" style="--r:2deg;--sp:5.55s;--sd:-0.26s"><img src="/assets/landing/p-eldenring.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+            <div class="big-card d red" style="--r:2deg;--sp:5.32s;--sd:-1.54s"><img src="/assets/landing/p-rdr2.jpg" alt="" loading="lazy" decoding="async"><i class="pip"></i><i class="pip"></i></div>
+          </div>
+          <p>Track your progress and games finished.</p>
+        </div>
+      </div>
+
+    <div class="share__actions">
+      <a class="button" href="https://apps.apple.com/us/app/talondeck-media-tracker/id6781664803"><img src="/assets/landing/icon-apple.svg" alt="">Get TalonDeck for iOS</a>
+      <p class="share__open" id="open" hidden>Already have the app? <a class="link-button" id="openLink" href="#">Click here</a></p>
+    </div>
   </div>
 
-  <div class="titleblock">
-    <h1 id="title">A list on TalonDeck</h1>
-    <p id="subtitle" hidden></p>
-    <p class="byline" id="byline" hidden></p>
-    <div class="meta" id="meta" hidden></div>
-  </div>
+  <hr class="site-rule">
 
-  <div class="grid" id="grid" hidden></div>
-
-  <div class="actions">
-    <a class="button" id="install" href="https://apps.apple.com/app/id6781664803">Get TalonDeck</a>
-    <a class="secondary" id="open" href="#" hidden>Already have the app? Open it</a>
-    <p class="note" id="note">Lists of cards people share with each other. Only people with the link can see it.</p>
-  </div>
+  <footer class="site-footer">
+    <nav>
+      <a class="link-button" href="/">Home</a>
+      <a class="link-button" href="/support/">Support</a>
+      <a class="link-button" href="/privacy/">Privacy Policy</a>
+      <a class="link-button" href="mailto:talondeck@gmail.com">Contact</a>
+    </nav>
+    <p class="site-footer__note">This product uses the TMDB API, the IGDB API and the Open Library API<br> but it is not endorsed or certified by any of those companies.</p>
+    <p class="site-footer__copy">© 2026 João Ruivo</p>
+  </footer>
 </main>
 
 <script>
-  // The Worker reads the link, looks its cards up and leaves the list in
-  // #share-data; this page only draws it. See worker/index.js.
   var dataEl = document.getElementById("share-data");
   var data = dataEl ? JSON.parse(dataEl.textContent) : null;
-
-  var SUITS = { movie: "spades", tv: "hearts", book: "clubs", game: "diamonds" };
-  var SUIT_ORDER = ["movie", "tv", "book", "game"];
-  var SUIT_GLYPHS = { movie: "♠", tv: "♥", book: "♣", game: "♦" };
   var MAX_CARDS = 12;
+  var SUITS = { movie: "s", tv: "h", book: "c", game: "d" };
 
-  var title = data ? data.title : "";
-  var subtitle = data ? data.subtitle : "";
-  var author = data ? data.author : "";
-  var cards = (data ? data.cards : []).filter(function (card) {
-    return card && card.title && SUITS[card.kind];
-  }).slice(0, MAX_CARDS);
-
-  function buildCard(card) {
-    var suit = SUITS[card.kind];
+  // A card in the landing page's markup: the poster, two corner pips, and the
+  // title underneath in case the poster is missing or fails to load.
+  function buildCard(className, card) {
     var el = document.createElement("div");
-    el.className = "card card--" + suit;
-    el.setAttribute("role", "img");
-    el.setAttribute("aria-label", card.title);
+    el.className = className + " " + SUITS[card.kind];
 
-    var face = document.createElement("div");
-    face.className = "card__face";
-    var label = document.createElement("div");
-    label.className = "card__title";
-    label.textContent = card.title;
-    face.appendChild(label);
+    var name = document.createElement("span");
+    name.className = "card__name";
+    name.textContent = card.title;
+    el.appendChild(name);
 
     if (card.poster && /^https:\/\//.test(card.poster)) {
       var art = document.createElement("img");
-      art.className = "card__art";
       art.alt = "";
       art.src = card.poster;
-      // A poster that fails to load leaves the title placeholder underneath.
+      art.decoding = "async";
       art.onerror = function () { art.remove(); };
-      face.appendChild(art);
+      el.appendChild(art);
     }
-    el.appendChild(face);
-
-    ["tl", "br"].forEach(function (corner) {
-      var img = document.createElement("img");
-      img.className = "card__corner card__corner--" + corner;
-      img.src = "/assets/corner-" + suit + ".svg";
-      img.alt = "";
-      el.appendChild(img);
-    });
-
+    for (var i = 0; i < 2; i++) el.appendChild(document.createElement("i")).className = "pip";
     return el;
   }
 
-  if (title && cards.length) {
-    document.getElementById("title").textContent = title;
-    document.title = title + " — a list on TalonDeck";
+  function showOpen(href) {
+    document.getElementById("openLink").href = href;
+    document.getElementById("open").hidden = false;
+  }
 
-    if (subtitle) {
+  // Every suit, in the app's order, with its icon and whether it counts in red.
+  var COUNTS = [
+    ["movie", "corner-spades-light.svg", false, "Movies"],
+    ["tv", "suit-hearts.svg", true, "TV"],
+    ["book", "corner-clubs-light.svg", false, "Books"],
+    ["game", "suit-diamonds.svg", true, "Games"]
+  ];
+
+  var cards = (data && data.cards ? data.cards : []).filter(function (card) {
+    return card && card.title && SUITS[card.kind];
+  }).slice(0, MAX_CARDS);
+
+  if (data && data.title && cards.length) {
+    var author = data.author;
+    document.getElementById("heading").textContent =
+      (author ? author : "Someone") + " shared a list with you";
+    document.title = data.title + " — a list on TalonDeck";
+    document.getElementById("title").textContent = data.title;
+
+    if (data.subtitle) {
       var subtitleEl = document.getElementById("subtitle");
-      subtitleEl.textContent = subtitle;
+      subtitleEl.textContent = data.subtitle;
       subtitleEl.hidden = false;
     }
-    if (author) {
-      var bylineEl = document.getElementById("byline");
-      bylineEl.textContent = "By " + author;
-      bylineEl.hidden = false;
-    }
 
-    var meta = document.getElementById("meta");
-    SUIT_ORDER.forEach(function (kind) {
-      var count = cards.filter(function (card) { return card.kind === kind; }).length;
+    // "2♠ 2♥ 2♣ 2♦" as in the app's list card, a suit with none dimmed.
+    var counts = document.getElementById("counts");
+    var spoken = [];
+    COUNTS.forEach(function (entry) {
+      var n = cards.filter(function (card) { return card.kind === entry[0]; }).length;
       var span = document.createElement("span");
-      span.textContent = count + SUIT_GLYPHS[kind];
-      if (count === 0) span.className = "suit--none";
-      else if (kind === "tv" || kind === "game") span.className = "suit--red";
-      meta.appendChild(span);
+      span.className = (entry[2] ? "red" : "") + (n ? "" : " none");
+      span.textContent = n;
+      var icon = document.createElement("i");
+      icon.style.setProperty("--icon", "url(/assets/landing/" + entry[1] + ")");
+      span.appendChild(icon);
+      counts.appendChild(span);
+      spoken.push(n + " " + entry[3]);
     });
-    meta.hidden = false;
+    counts.setAttribute("aria-label", spoken.join(", "));
 
-    var grid = document.getElementById("grid");
+    var fan = document.getElementById("fan");
+    fan.style.setProperty("--n", cards.length);
     cards.forEach(function (card) {
-      grid.appendChild(buildCard(card));
+      fan.appendChild(buildCard("card", card));
     });
-    grid.hidden = false;
 
-    // The same parameters, handed to the app's own scheme for anyone whose tap
-    // landed here instead of opening the app directly.
-    var openLink = document.getElementById("open");
-    openLink.href = "talondeck://l?" + data.query;
-    openLink.hidden = false;
+    var foot = document.getElementById("foot");
+    var who = document.createElement("b");
+    who.textContent = author || "TalonDeck";
+    foot.appendChild(who);
+    var size = document.createElement("span");
+    size.textContent = cards.length + (cards.length === 1 ? " card" : " cards");
+    foot.appendChild(size);
 
-    document.getElementById("note").textContent =
-      "Open it in TalonDeck to add the cards you want to your deck.";
+    // The pill shares this page, as it shares the list in the app: the share
+    // sheet where there is one, otherwise the link is copied.
+    var pill = document.getElementById("sharePill");
+    pill.addEventListener("click", function () {
+      var link = location.href;
+      if (navigator.share) {
+        navigator.share({ title: data.title, url: link }).catch(function () {});
+      } else if (navigator.clipboard) {
+        navigator.clipboard.writeText(link).then(function () {
+          pill.setAttribute("aria-label", "Link copied");
+        });
+      }
+    });
+
+    document.getElementById("shared").hidden = false;
+
+    // The same parameters, handed to the app's own scheme for a tap that
+    // landed here instead of opening the app.
+    showOpen("talondeck://l?" + data.query);
+  } else {
+    document.getElementById("fallback").hidden = false;
   }
 </script>
 </body>
