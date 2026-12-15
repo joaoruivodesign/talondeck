@@ -178,13 +178,24 @@
       fan.appendChild(buildCard("card", card));
     });
 
+    // The app's footer: who it's from in bold, then when it last changed, in the
+    // reader's own date format ("13 Oct 2026"). Older links carry no date.
     var foot = document.getElementById("foot");
     var who = document.createElement("b");
     who.textContent = author || "TalonDeck";
     foot.appendChild(who);
-    var size = document.createElement("span");
-    size.textContent = cards.length + (cards.length === 1 ? " card" : " cards");
-    foot.appendChild(size);
+    var day = /^(\d{4})-(\d{2})-(\d{2})$/.exec(data.updated || "");
+    if (day) {
+      var date = new Date(Date.UTC(+day[1], +day[2] - 1, +day[3]));
+      var when = document.createElement("span");
+      // Always day, month, year ("13 Oct 2026", "13 Out 2026"): some languages
+      // turn a short month into a number when it comes with a day.
+      var month = date.toLocaleDateString(undefined, { month: "short", timeZone: "UTC" })
+        .replace(/\.$/, "");
+      month = month.charAt(0).toUpperCase() + month.slice(1);
+      when.textContent = "Updated " + (+day[3]) + " " + month + " " + day[1];
+      foot.appendChild(when);
+    }
 
     // The pill shares this page, as it shares the list in the app: the share
     // sheet where there is one, otherwise the link is copied.

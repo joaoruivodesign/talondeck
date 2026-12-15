@@ -45,6 +45,8 @@ async function renderPick(request, env, url) {
   const title = clamp(params.get("t"), 40);
   const subtitle = clamp(params.get("d"), 90);
   const author = clamp(params.get("by"), 24);
+  // The day the list last changed, yyyy-MM-dd; links made before it was added have none.
+  const updated = /^\d{4}-\d{2}-\d{2}$/.test(params.get("u") ?? "") ? params.get("u") : "";
   // Read raw, not through URLSearchParams: a title-only token carries its own
   // escaping, and decoding it twice would break a title containing "%".
   const tokens = url.search
@@ -56,7 +58,7 @@ async function renderPick(request, env, url) {
 
   const cards = tokens.length ? (await lookup(env, tokens)).filter(Boolean) : [];
   const valid = title && cards.length > 0;
-  const data = valid ? { title, subtitle, author, cards, query: url.search.slice(1) } : null;
+  const data = valid ? { title, subtitle, author, updated, cards, query: url.search.slice(1) } : null;
 
   const meta = { url: `${ORIGIN}/l/${url.search}` };
   if (valid) {
