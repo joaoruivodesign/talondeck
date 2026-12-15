@@ -32,7 +32,12 @@ async function renderCard(request, env, token) {
 
   const meta = { url: `${ORIGIN}/c/${token}` };
   if (resolved) {
-    meta.title = resolved.subtitle ? `${resolved.title} (${resolved.subtitle})` : resolved.title;
+    // A season reads as part of the name, the way the app's share message says it:
+    // "Severance - Season 2". A year or an author stays in brackets: "Dune (2021)".
+    const sub = resolved.subtitle;
+    meta.title = !sub ? resolved.title
+      : sub.startsWith("Season ") ? `${resolved.title} - ${sub}`
+      : `${resolved.title} (${sub})`;
     meta.description = "Add it to your deck on TalonDeck.";
     meta.image = resolved.poster;
     meta.card = "summary";
